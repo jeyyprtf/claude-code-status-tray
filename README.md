@@ -1,5 +1,7 @@
 # Claude Code Status Tray
 
+**English** · [Bahasa Indonesia](README.id.md)
+
 A tiny system-tray indicator that shows what Claude Code is doing — so you don't have to keep flipping back to the terminal. **Works on Linux, macOS, and Windows.**
 
 | Status | Color | Meaning |
