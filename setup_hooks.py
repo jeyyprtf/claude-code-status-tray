@@ -20,10 +20,11 @@ def _strip_ours(arr):
             out.append({**grp, "hooks": hooks})
     return out
 
-def apply_install(settings, project_dir):
+def apply_install(settings, project_dir, py="python3"):
     hooks = settings.setdefault("hooks", {})
+    hook_path = os.path.join(project_dir, "hook.py")
     for event, status in EVENTS.items():
-        cmd = f'python3 "{project_dir}/hook.py" {status}'
+        cmd = f'"{py}" "{hook_path}" {status}'
         arr = _strip_ours(hooks.get(event, []))
         arr.append({"hooks": [{"type": "command", "command": cmd}]})
         hooks[event] = arr
@@ -73,7 +74,8 @@ def _selftest():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "install":
-        save(apply_install(load(), sys.argv[2]))
+        py = sys.argv[3] if len(sys.argv) > 3 else "python3"
+        save(apply_install(load(), sys.argv[2], py))
     elif cmd == "uninstall":
         save(apply_uninstall(load()))
     elif cmd == "--selftest":

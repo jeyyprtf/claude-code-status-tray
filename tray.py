@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Tray monitor Claude Code. Baca ~/.cache/claude-status/state.json tiap POLL detik,
-ganti warna icon, kirim notify-send pas status berubah ke waiting_confirmation/done."""
-import json, os, time, subprocess
+ganti warna icon, kirim notifikasi pas status berubah ke waiting_confirmation/done.
+Cross-platform: Linux / macOS / Windows."""
+import json, os, sys, time, shutil, subprocess
 import pystray
 from PIL import Image, ImageDraw
 
@@ -29,8 +30,22 @@ def read_state():
     except Exception:
         return {"status": "idle", "project": "-"}
 
-def notify(title, body):
-    subprocess.run(["notify-send", "-a", "Claude Code", title, body], check=False)
+def notify(icon, title, body):
+    if sys.platform == "darwin":  # macOS — json.dumps biar quoting aman
+        script = f"display notification {json.dumps(body)} with title {json.dumps(title)}"
+        subprocess.run(["osascript", "-e", script], check=False)
+    elif sys.platform == "win32":  # balloon bawaan pystray
+        try:
+            icon.notify(body, title)
+        except Exception:
+            pass
+    elif shutil.which("notify-send"):  # Linux
+        subprocess.run(["notify-send", "-a", "Claude Code", title, body], check=False)
+    else:
+        try:
+            icon.notify(body, title)
+        except Exception:
+            pass
 
 def menu_text(_):
     s = read_state()
@@ -56,7 +71,7 @@ def main():
             icon.icon = ICONS.get(status, ICONS["idle"])
             icon.title = f"Claude: {status} ({s.get('project', '-')})"
             if status != last_status[0] and status in ("waiting_confirmation", "done"):
-                notify(f"Claude Code: {status.replace('_', ' ')}", s.get("project", "-"))
+                notify(icon, f"Claude Code: {status.replace('_', ' ')}", s.get("project", "-"))
             last_status[0] = status
             time.sleep(POLL)
 

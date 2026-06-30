@@ -1,6 +1,6 @@
 # Claude Code Status Tray
 
-A tiny system-tray indicator for Ubuntu that shows what Claude Code is doing — so you don't have to keep flipping back to the terminal.
+A tiny system-tray indicator that shows what Claude Code is doing — so you don't have to keep flipping back to the terminal. **Works on Linux, macOS, and Windows.**
 
 | Status | Color | Meaning |
 |--------|-------|---------|
@@ -19,47 +19,44 @@ Claude Code [hooks](https://docs.claude.com/en/docs/claude-code/hooks) write the
 UserPromptSubmit → running     Notification → waiting_confirmation     Stop → done
 ```
 
-## Requirements
-
-- Ubuntu / GNOME (or any desktop with a system tray)
-- Python 3, plus these system packages:
-
-```bash
-sudo apt install libnotify-bin python3-gi gir1.2-ayatanaappindicator3-0.1
-```
-
-> **GNOME only:** the tray needs the **AppIndicator** extension. Ubuntu ships it as *"Ubuntu AppIndicators"* — enable it in the *Extensions* app. On vanilla GNOME install `gnome-shell-extension-appindicator` and log out/in. (KDE/XFCE need none of this.)
-
 ## Install
 
 ```bash
 git clone https://github.com/<you>/claude-code-status-tray.git
 cd claude-code-status-tray
-./install.sh
+python install.py        # use python3 on Linux/macOS
 ```
 
-`install.sh` creates a venv, installs `pystray`/`Pillow`, registers the hooks in `~/.claude/settings.json` (merges — won't touch your other settings), adds a login autostart entry, and starts the tray. Restart your Claude Code session afterwards so the hooks load.
+`install.py` creates a venv, installs deps, registers the hooks in `~/.claude/settings.json` (merges — won't touch your other settings), adds a login autostart entry for your OS, and starts the tray. **Restart your Claude Code session afterwards** so the hooks load.
+
+### Per-OS notes
+
+- **Linux (GNOME):** first install the system packages, then run the installer:
+  ```bash
+  sudo apt install libnotify-bin python3-gi gir1.2-ayatanaappindicator3-0.1
+  ```
+  The tray needs the **AppIndicator** extension — Ubuntu ships it as *"Ubuntu AppIndicators"* (enable in the *Extensions* app). Vanilla GNOME: `sudo apt install gnome-shell-extension-appindicator`, then log out/in. (KDE/XFCE need none of this.)
+- **macOS:** no system packages needed — `pyobjc` is installed into the venv automatically. Notifications use `osascript`.
+- **Windows:** nothing extra to install — the tray and notifications work out of the box.
 
 ## Uninstall
 
 ```bash
-./uninstall.sh
+python uninstall.py
 ```
 
-Removes the hooks and autostart entry and stops the tray. Delete the folder to finish.
+Stops the tray, removes the autostart entry, and unregisters the hooks. Delete the folder to finish.
 
 ## Customize
-
-Everything lives in two small files:
 
 - `tray.py` — `COLORS` (status → RGB) and `POLL` (seconds between reads)
 - `hook.py` — what each hook writes (pure stdlib, no deps)
 
 ## Troubleshooting
 
-- **No icon on GNOME** → the AppIndicator extension is off (see Requirements).
-- **Status never changes** → restart your Claude Code session; check `python3 setup_hooks.py --selftest` and that `~/.claude/settings.json` has the three hooks.
-- **Tray logs** → `/tmp/claude-tray.log`.
+- **No icon on GNOME** → the AppIndicator extension is off (see Linux notes).
+- **Status never changes** → restart your Claude Code session; verify `python setup_hooks.py --selftest` passes and `~/.claude/settings.json` has the three hooks.
+- **Linux tray logs** → `tray.log` in the project folder.
 
 ## License
 

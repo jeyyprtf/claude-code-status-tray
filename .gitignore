@@ -2,3 +2,4 @@ venv/
 __pycache__/
 *.pyc
 Claude Code App Tray Monitor.md
+tray.log
